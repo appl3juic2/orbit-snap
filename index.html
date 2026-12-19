@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no" />
+<meta name="theme-color" content="#050608" />
+<title>ORBIT SNAP — 겹치는 순간, 한 번의 탭</title>
+<meta name="description" content="회전하는 네온 궤도 위 펄스가 타깃 아크에 겹치는 순간 1탭으로 스냅하는 리듬·타이밍 아케이드. 연속 성공할수록 빨라지고 아크가 좁아진다. 설치 없이 바로 플레이." />
+<link rel="canonical" href="https://appl3juic2.github.io/orbit-snap/" />
+
+<meta property="og:type" content="website" />
+<meta property="og:title" content="ORBIT SNAP — 겹치는 순간, 한 번의 탭" />
+<meta property="og:description" content="회전하는 네온 궤도 위 펄스가 타깃 아크에 겹치는 순간 1탭으로 스냅하는 리듬·타이밍 아케이드. 콤보가 오를수록 빨라지고 아크가 좁아진다." />
+<meta property="og:url" content="https://appl3juic2.github.io/orbit-snap/" />
+<meta property="og:image" content="https://appl3juic2.github.io/orbit-snap/og.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:site_name" content="ORBIT SNAP" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="ORBIT SNAP — 겹치는 순간, 한 번의 탭" />
+<meta name="twitter:description" content="회전하는 네온 궤도 위 펄스가 타깃 아크에 겹치는 순간 1탭으로 스냅하는 리듬·타이밍 아케이드." />
+<meta name="twitter:image" content="https://appl3juic2.github.io/orbit-snap/og.png" />
+
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Syncopate:wght@700&display=swap" rel="stylesheet" />
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" rel="stylesheet" />
+<link rel="stylesheet" href="assets/style.css?v=1" />
+</head>
+<body>
+<div class="app" id="app">
+  <canvas id="game" aria-label="게임 화면" role="img"></canvas>
+
+  <!-- ================= HUD (playing) ================= -->
+  <header class="hud" id="hud" aria-hidden="true">
+    <div class="hud-row">
+      <div class="hud-cell">
+        <span class="hud-label">SCORE</span>
+        <span class="hud-value" id="hud-score">0</span>
+      </div>
+      <div class="hud-rank">
+        <span class="hud-rank-label">RANK</span>
+        <span class="hud-rank-value" id="hud-rank">F</span>
+      </div>
+      <div class="hud-cell right">
+        <span class="hud-label">BEST</span>
+        <span class="hud-value small" id="hud-best">—</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="callout" id="callout" aria-live="polite"></div>
+
+  <!-- ================= TITLE ================= -->
+  <section class="screen title-screen" id="screen-title">
+    <div class="title-inner">
+      <div class="title-top">
+        <div class="kicker"><span class="dot"></span> RHYTHM ARCADE · 1 TAP</div>
+        <h1 class="logo" aria-label="ORBIT SNAP">
+          <span class="logo-main">ORBIT</span><span class="logo-main alt">SNAP</span>
+        </h1>
+        <p class="tagline">겹치는 순간, 한 번의 탭.<br /><em>PERFECT를 노려라.</em></p>
+      </div>
+
+      <div class="title-mid">
+        <div class="spec"><b>1 TAP</b><span>바로 시작</span></div>
+        <div class="spec"><b>60 FPS</b><span>정밀 판정</span></div>
+        <div class="spec"><b>0원</b><span>설치·결제 없음</span></div>
+      </div>
+
+      <div class="title-bottom">
+        <div class="best-line" id="best-line" hidden>최고 기록 <b id="best-text">—</b></div>
+
+        <button class="cta" id="btn-start" type="button">
+          <span class="cta-label">시작하기</span>
+          <span class="cta-sub">TAP TO START</span>
+        </button>
+
+        <ul class="howto">
+          <li><span class="key">01</span> 펄스가 에메랄드 아크에 겹치면 탭 (클릭 · 스페이스)</li>
+          <li><span class="key">02</span> 아크 가운데 골드 라인에 맞추면 <b>PERFECT</b></li>
+          <li><span class="key">03</span> 콤보가 오를수록 빨라지고 아크가 좁아진다 · 실수·시간 초과 = 종료</li>
+        </ul>
+
+        <div class="title-foot">
+          <button class="icon-btn" type="button" data-sound aria-label="소리 켜기/끄기" aria-pressed="true">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.2L12 5.6v12.8L7.2 14.5H4z"/><path class="wave" d="M15.6 9a4.2 4.2 0 0 1 0 6"/><path class="wave" d="M18.3 6.4a8 8 0 0 1 0 11.2"/></svg>
+          </button>
+          <span class="maker">made by <b>@appl3juic2</b><span class="maker-sep"> · free web game</span></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= GAME OVER ================= -->
+  <section class="screen over-screen" id="screen-over" hidden>
+    <div class="over-scroll">
+      <div class="over-card">
+        <button class="icon-btn over-sound" type="button" data-sound aria-label="소리 켜기/끄기" aria-pressed="true">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.2L12 5.6v12.8L7.2 14.5H4z"/><path class="wave" d="M15.6 9a4.2 4.2 0 0 1 0 6"/><path class="wave" d="M18.3 6.4a8 8 0 0 1 0 11.2"/></svg>
+        </button>
+        <div class="kicker center">RUN COMPLETE</div>
+        <div class="rank-wrap">
+          <div class="rank" id="rank-letter">B</div>
+          <div class="rank-note" id="rank-note">꽤 정확한데?</div>
+        </div>
+        <div class="new-record" id="new-record" hidden>NEW RECORD</div>
+
+        <div class="stat-row">
+          <div class="stat">
+            <span class="stat-label">점수</span>
+            <span class="stat-value" id="over-score">0</span>
+          </div>
+          <div class="stat">
+            <span class="stat-label">최고 콤보</span>
+            <span class="stat-value" id="over-combo">0</span>
+          </div>
+          <div class="stat">
+            <span class="stat-label">PERFECT</span>
+            <span class="stat-value" id="over-perfect">0 / 0</span>
+          </div>
+        </div>
+
+        <div class="best-compare" id="best-compare"></div>
+        <div class="over-reason" id="over-reason"></div>
+
+        <div class="over-actions">
+          <button class="cta compact" id="btn-again" type="button">
+            <span class="cta-label">다시 도전</span>
+            <span class="cta-sub">R / TAP</span>
+          </button>
+          <button class="ghost" id="btn-share" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5"/><path d="M5 14v5.5h14V14"/></svg>
+            기록 공유
+          </button>
+        </div>
+
+        <!-- ===== 수익화 슬롯 A: 쿠팡 파트너스 추천 카드 ===== -->
+        <section class="ad-card" id="affiliate-card" hidden>
+          <div class="ad-head"><span class="ad-tag">AD</span><span>쿠팡 파트너스 추천</span></div>
+          <a class="ad-link" id="affiliate-link" href="#" target="_blank" rel="noopener sponsored">
+            <div class="ad-thumb" id="affiliate-thumb" aria-hidden="true">♫</div>
+            <div class="ad-body">
+              <div class="ad-title" id="affiliate-title">추천 상품</div>
+              <div class="ad-desc" id="affiliate-desc"></div>
+              <div class="ad-go">쿠팡에서 보기 →</div>
+            </div>
+          </a>
+          <p class="disclosure" id="affiliate-disclosure">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+        </section>
+
+        <!-- ===== 수익화 슬롯 B: 광고 코드 자리 (AdSense / AdFit)
+             심사 통과 후 assets/game.js 상단 MONETIZATION 설정만 켜면 표시됩니다.
+             <div id="ad-slot-infeed"></div> 에 스크립트를 붙이면 됩니다. ===== -->
+        <div class="ad-slot" id="ad-slot-infeed" hidden></div>
+
+        <p class="over-foot">
+          최고 기록 <b id="over-best">—</b> · GitHub Pages에서 0원으로 돌아가는 무료 게임
+        </p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script src="assets/game.js?v=1"></script>
+</body>
+</html>
