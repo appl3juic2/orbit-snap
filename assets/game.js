@@ -61,8 +61,9 @@
   var PERFECT_RATIO = 0.45;
 
   // 콤보가 오를수록 한 바퀴 시간은 짧아지고(빠르게), 아크 반각은 좁아진다
-  function periodFor(combo) { return Math.max(0.68, 1.9 - combo * 0.042); }
-  function halfFor(combo) { return Math.max(0.16, 0.44 - combo * 0.0105); }
+  // 최고 난이도에서도 GOOD ±45ms 안팎(스킬 플레이어가 30~40콤보까지 노릴 수 있는 완만한 곡선)
+  function periodFor(combo) { return Math.max(0.95, 1.9 - combo * 0.03); }
+  function halfFor(combo) { return Math.max(0.30, 0.46 - combo * 0.006); }
   // 3콤보마다 +0.25배 (최대 ×5.0)
   function multFor(combo) { return 1 + Math.min(16, Math.floor(combo / 3)) * 0.25; }
 
