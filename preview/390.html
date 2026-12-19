@@ -11,5 +11,12 @@
 </head>
 <body>
 <iframe src="https://appl3juic2.github.io/orbit-snap/" title="ORBIT SNAP mobile 390x844 preview" allow="clipboard-write"></iframe>
+<script>
+  // 부모 페이지의 ?cb= 값을 iframe 주소에 그대로 넘겨 캐시를 비운다
+  (function () {
+    var f = document.querySelector('iframe');
+    if (location.search) f.src = 'https://appl3juic2.github.io/orbit-snap/' + location.search;
+  })();
+</script>
 </body>
 </html>
