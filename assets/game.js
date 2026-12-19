@@ -1092,8 +1092,13 @@
         return;
       }
 
+      var isActivate = (k === 'Space' || k === 'Enter' || k === 'NumpadEnter' || e.key === ' ');
+      var onBtn = e.target && e.target.tagName === 'BUTTON';
+
       if (G.state === 'title') {
-        if (k === 'Space' || k === 'Enter' || k === 'NumpadEnter' || k === 'KeyR' || e.key === ' ') {
+        // 버튼에 포커스가 있으면 Space/Enter 는 네이티브 클릭에 맡긴다
+        if (onBtn && isActivate) return;
+        if (isActivate || k === 'KeyR') {
           e.preventDefault();
           startRun();
         }
@@ -1101,9 +1106,9 @@
       }
 
       if (G.state === 'over') {
-        // 버튼에 포커스가 있으면 네이티브 클릭에 맡긴다
-        if (e.target && e.target.tagName === 'BUTTON') return;
-        if (k === 'Space' || k === 'Enter' || k === 'NumpadEnter' || k === 'KeyR' || e.key === ' ') {
+        // 버튼에 포커스가 있으면 Space/Enter 는 네이티브 클릭에 맡기고, R 은 언제나 재시작
+        if (onBtn && isActivate) return;
+        if (isActivate || k === 'KeyR') {
           e.preventDefault();
           if (Date.now() - G.overAt < 420) return; // 종료 직후 연타 방지
           startRun();
